@@ -1,0 +1,6 @@
+node_modules/
+.superpowers/
+*.log
+.firebase/
+firebase-debug.log
+database-debug.log
