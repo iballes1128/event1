@@ -76,7 +76,7 @@ function finalizeActions(ctx, actions) {
   for (const id of Object.keys(ctx.st.players)) {
     if (!canAct(ctx.st, id)) continue;
     const a = actions[id];
-    if (!a) { acts[id] = { type: 'wait' }; continue; }
+    if (!a) { acts[id] = { type: 'wait', implicit: true }; continue; }
     const v = validateAction(ctx.st, id, a);
     if (v.ok) acts[id] = a;
     else {
@@ -166,6 +166,7 @@ function applyRest(ctx, acts) {
     const t = a.target ? P[a.target] : null;
     switch (a.type) {
       case 'wait':
+        if (a.implicit) break;
         emit(ctx, { kind: 'wait', actor: id, loc: p.loc, witnesses: ownTeam(ctx, id) });
         break;
       case 'move': {
