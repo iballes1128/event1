@@ -1,0 +1,102 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "games": {
+      "$gid": {
+        "meta": {
+          ".read": true,
+          ".write": "auth != null && !data.exists() && newData.exists()"
+        },
+        "hostKeys": {
+          "$hk": {
+            ".write": "auth != null && !root.child('games/'+$gid+'/meta').exists()"
+          }
+        },
+        "hosts": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && newData.isString() && newData.parent().parent().child('hostKeys').child(newData.val()).exists()"
+          }
+        },
+        "playerKeys": {
+          ".read": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())"
+        },
+        "who": {
+          ".read": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && newData.isString() && root.child('games/'+$gid+'/playerKeys/'+newData.val()).exists()"
+          }
+        },
+        "host": {
+          ".read": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())"
+        },
+        "pub": {
+          ".read": true,
+          ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())"
+        },
+        "pv": {
+          ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          "$pk": {
+            ".read": true
+          }
+        },
+        "tv": {
+          ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          "$tk": {
+            ".read": true
+          }
+        },
+        "me": {
+          ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          "$pk": {
+            ".read": true
+          }
+        },
+        "act": {
+          ".read": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          "$pk": {
+            ".write": "(auth != null && root.child('games/'+$gid+'/who/'+auth.uid).val() === $pk) && root.child('games/'+$gid+'/pub/phase').val() === 'turn'"
+          }
+        },
+        "req": {
+          ".read": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          "$pk": {
+            "$id": {
+              ".write": "(auth != null && root.child('games/'+$gid+'/who/'+auth.uid).val() === $pk) && !data.exists()"
+            }
+          }
+        },
+        "presence": {
+          ".read": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+          "$pk": {
+            ".write": "(auth != null && root.child('games/'+$gid+'/who/'+auth.uid).val() === $pk)"
+          }
+        },
+        "chat": {
+          "all": {
+            ".read": true,
+            ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+            "$m": {
+              ".write": "!data.exists() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 200 && newData.child('uid').val() === auth.uid && (((auth != null && root.child('games/'+$gid+'/who/'+auth.uid).exists()) && newData.child('name').val() === root.child('games/'+$gid+'/playerKeys/'+root.child('games/'+$gid+'/who/'+auth.uid).val()+'/name').val()) || ((auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists()) && newData.child('name').val() === '진행자'))"
+            }
+          },
+          "team": {
+            ".write": "(auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists())",
+            "$tk": {
+              ".read": true,
+              "$m": {
+                ".write": "!data.exists() && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 200 && newData.child('uid').val() === auth.uid && (((auth != null && root.child('games/'+$gid+'/who/'+auth.uid).exists()) && root.child('games/'+$gid+'/playerKeys/'+root.child('games/'+$gid+'/who/'+auth.uid).val()+'/tk').val() === $tk && newData.child('name').val() === root.child('games/'+$gid+'/playerKeys/'+root.child('games/'+$gid+'/who/'+auth.uid).val()+'/name').val()) || ((auth != null && root.child('games/'+$gid+'/hosts/'+auth.uid).exists()) && newData.child('name').val() === '진행자'))"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
