@@ -1,0 +1,8 @@
+{
+  "name": "fortress-war",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test 'tests/{engine,host}/**/*.test.js'"
+  }
+}
