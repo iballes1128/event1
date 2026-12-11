@@ -51,3 +51,9 @@ test('randomKey and paths', () => {
   assert.equal(p.act('pk'), 'games/g1/act/pk');
   assert.equal(p.chatTeam('tk'), 'games/g1/chat/team/tk');
 });
+
+test('memory db rejects undefined values like Firebase', async () => {
+  const db = makeMemoryDb(() => 0);
+  await assert.rejects(() => db.set('a', { x: undefined }), /undefined/);
+  await assert.rejects(() => db.update('a', { 'b': { y: [1, undefined] } }), /undefined/);
+});

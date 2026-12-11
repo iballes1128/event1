@@ -29,6 +29,11 @@ export function paths(gid) {
 }
 
 const split = p => p.split('/').filter(Boolean);
+
+function assertNoUndefined(v, where) {
+  if (v === undefined) throw new Error(`value contains undefined at ${where}`);
+  if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) assertNoUndefined(x, `${where}/${k}`);
+}
 const copy = v => (v === undefined ? null : structuredClone(v));
 
 function prune(obj) {
@@ -80,8 +85,9 @@ export function makeMemoryDb(clock = () => Date.now(), uid = 'memory-host') {
     uid,
     now: () => clock(),
     async get(path) { return read(path); },
-    async set(path, value) { write(path, value); notify(path); },
+    async set(path, value) { assertNoUndefined(value, path); write(path, value); notify(path); },
     async update(base, patch) {
+      assertNoUndefined(patch, base);
       for (const [k, v] of Object.entries(patch)) write(`${base}/${k}`, v);
       notify(base);
     },

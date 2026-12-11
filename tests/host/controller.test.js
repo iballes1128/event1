@@ -203,3 +203,11 @@ test('tv for duck never contains other teams private fields after publish', asyn
   const host = await s.db.get(s.P.host);
   for (const pk of Object.keys(host.roster)) assert.ok(!json.includes(pk), 'no personal keys in team view');
 });
+
+test('pub carries public name map for event text', async () => {
+  const s = await setup();
+  await toTurn1(s);
+  const pub = await s.db.get(s.P.pub);
+  const pv = await s.db.get(s.P.pv(pkOf(s.links, 'squid3')));
+  assert.deepEqual(pub.names[pv.pid], { name: 'squid3', team: 'squid' });
+});

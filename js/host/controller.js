@@ -8,6 +8,9 @@ import { awards } from '../engine/awards.js';
 import { botAction } from '../engine/bots.js';
 import { paths, randomKey } from '../net/db.js';
 
+// Firebase rejects undefined; JSON round-trip drops undefined fields.
+const toDb = v => JSON.parse(JSON.stringify(v));
+
 const TEST_SETTINGS = { turnSec: 20, resultSec: 5, jobPickSec: 15 };
 const ONLINE_MS = 70_000;
 const LOG_LIMIT = 300;
@@ -291,7 +294,7 @@ export class HostController {
     if (!this.doc || !this.active || this.doc.phase !== 'turn') return;
     const patch = {};
     for (const t of TEAMS) patch[`tv/${this.doc.teamKeys[t]}/acts`] = this.teamActs(t);
-    await this.db.update(this.P.root, patch);
+    await this.db.update(this.P.root, toDb(patch));
     this.onChange();
   }
 
@@ -305,6 +308,7 @@ export class HostController {
       notices: (d.events || []).filter(e => e.public),
       lobby: this.lobbyList(),
       final: d.final || null,
+      names: Object.fromEntries(Object.values(d.roster).map(r => [r.pid, { name: r.name, team: r.team }])),
     };
     if (st && d.phase !== 'jobs') pub.resolvedTurn = d.lastResolvedTurn;
     const patch = { pub, host: d };
@@ -325,7 +329,7 @@ export class HostController {
         patch[`me/${pk}/events`] = personalEvents(d.events || [], r.pid, teamOf);
       }
     }
-    await this.db.update(this.P.root, patch);
+    await this.db.update(this.P.root, toDb(patch));
     this.onChange();
   }
 }
