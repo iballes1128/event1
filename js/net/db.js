@@ -68,7 +68,11 @@ export function makeMemoryDb(clock = () => Date.now(), uid = 'memory-host') {
   const notify = changed => {
     for (const l of [...listeners]) {
       const a = split(l.path).join('/'), b = split(changed).join('/');
-      if (a === b || a.startsWith(b + '/') || b.startsWith(a + '/') || !a || !b) l.cb(read(l.path));
+      if (!(a === b || a.startsWith(b + '/') || b.startsWith(a + '/') || !a || !b)) continue;
+      const v = read(l.path), j = JSON.stringify(v);
+      if (j === l.last) continue; // like Firebase: only fire when the value really changed
+      l.last = j;
+      l.cb(v);
     }
   };
 
@@ -89,9 +93,10 @@ export function makeMemoryDb(clock = () => Date.now(), uid = 'memory-host') {
       return key;
     },
     on(path, cb) {
-      const l = { path, cb };
+      const v = read(path);
+      const l = { path, cb, last: JSON.stringify(v) };
       listeners.add(l);
-      cb(read(path));
+      cb(v);
       return () => listeners.delete(l);
     },
   };
