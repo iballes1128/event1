@@ -1,4 +1,4 @@
-import { $, h, mount, toast, longPress, fmtClock, sheet, chatBox } from './dom.js';
+import { $, h, mount, toast, longPress, fmtClock, sheet, chatBox, deferWhileTyping } from './dom.js';
 import { renderMap } from './mapview.js';
 import { RULES_HTML, ABILITY_HELP } from './rules.js';
 import { makeFirebaseDb, paths } from '../net/db.js';
@@ -67,7 +67,7 @@ function tickClock() {
   el.textContent = paused ? `⏸ ${fmtClock(left)}` : left == null ? '' : fmtClock(left);
   const warn = !paused && left != null && left <= (settings?.warnSec || 30) * 1000 && S.pub.phase === 'turn';
   el.classList.toggle('warn', warn);
-  if (warn && !S.warned && left > 0) { S.warned = true; navigator.vibrate?.(200); toast('⏰ 30초 남았어요', false); }
+  if (warn && !S.warned && left > 0) { S.warned = true; if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(200); toast('⏰ 30초 남았어요', false); }
   if (!warn) S.warned = false;
 }
 
@@ -92,6 +92,7 @@ function scores() {
 function render() {
   if (!S.pub || !S.pv) return;
   const phase = S.pub.phase;
+  if (deferWhileTyping(S, phase + S.pub.resolvedTurn, render)) return;
   const body = phase === 'lobby' ? lobby() : phase === 'jobs' ? jobs() : phase === 'ended' ? ended() : game();
   mount(app, topBar(), body);
   if (phase === 'result' && S.resultSeen !== S.pub.resolvedTurn) showResult();

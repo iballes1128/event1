@@ -83,7 +83,8 @@ export class HostController {
   }
 
   link(pk) {
-    return `${this.baseUrl}?g=${this.gid}&k=${pk}`;
+    const sep = this.baseUrl.includes('?') ? '&' : '?';
+    return `${this.baseUrl}${sep}g=${this.gid}&k=${pk}`;
   }
 
   links() {

@@ -66,3 +66,21 @@ export function chatBox(msgs, myUid, onSend, placeholder = '메시지 입력…'
   requestAnimationFrame(() => { list.scrollTop = list.scrollHeight; });
   return box;
 }
+
+// True while the user is typing in a form field; used to postpone re-renders.
+export function isTyping() {
+  const a = document.activeElement;
+  return !!a && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName);
+}
+
+export function deferWhileTyping(state, phase, renderFn) {
+  if (isTyping() && state.lastPhase === phase) {
+    if (!state.deferred) {
+      state.deferred = true;
+      document.addEventListener('focusout', () => setTimeout(() => { state.deferred = false; renderFn(); }, 0), { once: true });
+    }
+    return true;
+  }
+  state.lastPhase = phase;
+  return false;
+}

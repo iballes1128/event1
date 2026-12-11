@@ -211,3 +211,9 @@ test('pub carries public name map for event text', async () => {
   const pv = await s.db.get(s.P.pv(pkOf(s.links, 'squid3')));
   assert.deepEqual(pub.names[pv.pid], { name: 'squid3', team: 'squid' });
 });
+
+test('links join correctly when baseUrl already has a query', async () => {
+  const s = await setup();
+  s.c.baseUrl = 'http://h/index.html?emu=1';
+  assert.match(s.c.link('abc'), /^http:\/\/h\/index\.html\?emu=1&g=.+&k=abc$/);
+});
