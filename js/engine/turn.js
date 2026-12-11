@@ -242,5 +242,52 @@ export function resolveTurn(input, actions, rng) {
   return { state: st, events: ctx.events };
 }
 
-// Steps 4–6 (bombs, respawn, deposit) are added in the next task.
-function endOfTurn(ctx) {}
+function endOfTurn(ctx) {
+  const { st, T } = ctx;
+  // 4. bombs
+  const remaining = [];
+  for (const b of st.bombs) {
+    if (b.explodeTurn !== T) { remaining.push(b); continue; }
+    emit(ctx, { kind: 'bombExplode', loc: b.loc, team: b.team, witnesses: witnesses(ctx, b.loc, b.owner) });
+    for (const p of Object.values(st.players)) {
+      if (p.dead || p.loc !== b.loc || p.team === b.team) continue;
+      emit(ctx, { kind: 'bombHit', target: p.id, amount: st.settings.bombDamage, loc: b.loc });
+      damage(ctx, p.id, st.settings.bombDamage, null);
+    }
+  }
+  st.bombs = remaining;
+  // 5. respawn those who rested this turn
+  for (const p of Object.values(st.players)) {
+    if (!p.dead || p.diedTurn !== T - 1) continue;
+    p.dead = false;
+    p.diedTurn = null;
+    p.loc = FORTRESS[p.team];
+    p.hp = p.maxHp;
+    p.shield = 0;
+    emit(ctx, { kind: 'respawn', target: p.id, loc: p.loc, witnesses: [p.team] });
+  }
+  // 6. deposit
+  for (const p of Object.values(st.players)) {
+    if (p.dead || p.wallet <= 0 || p.loc !== FORTRESS[p.team]) continue;
+    const v = st.vaults[p.team];
+    const vault = v.B < v.A ? 'B' : 'A';
+    v[vault] += p.wallet;
+    st.stats[p.id].deposited += p.wallet;
+    emit(ctx, { kind: 'deposit', actor: p.id, vault, amount: p.wallet, loc: p.loc, witnesses: [p.team] });
+    p.wallet = 0;
+  }
+}
+
+export function isGameOver(state) {
+  return state.turn > state.settings.turns;
+}
+
+export function teamTotals(state) {
+  return Object.fromEntries(TEAMS.map(t => [t, state.vaults[t].A + state.vaults[t].B]));
+}
+
+export function winners(state) {
+  const tot = teamTotals(state);
+  const max = Math.max(...Object.values(tot));
+  return TEAMS.filter(t => tot[t] === max);
+}
